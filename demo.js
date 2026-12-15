@@ -2,7 +2,7 @@
 (() => {
   const slot = 'ochre-chat';
   const valid = /^pk_[A-Za-z0-9_-]{20,40}$/;
-  const loader = 'https://agentforce-lite.com/embed.js';
+  const loader = 'https://agentforce-lite.com/embed/';
   const panel = document.createElement('details');
   panel.innerHTML = `<summary>Try a chat installation</summary>
     <p>Use a disposable demo agent with synthetic data and no real actions. Add <strong></strong> under Where it appears and enable Web chat. This allows the whole origin, including other projects on this host.</p>
@@ -19,7 +19,8 @@
   panel.querySelector('form').onsubmit = event => {
     event.preventDefault();
     const raw = input.value.trim();
-    const match = raw.match(/^<script\s+src="https:\/\/agentforce-lite\.com\/embed\.js"\s+data-key="(pk_[A-Za-z0-9_-]{20,40})"\s+async><\/script>$/);
+    const match = raw.match(/^<script\s+src="https:\/\/agentforce-lite\.com\/embed\/(pk_[A-Za-z0-9_-]{20,40})\.js"\s+async><\/script>$/) ||
+      raw.match(/^<script\s+src="https:\/\/agentforce-lite\.com\/embed\.js"\s+data-key="(pk_[A-Za-z0-9_-]{20,40})"\s+async><\/script>$/);
     const key = match ? match[1] : raw;
     if (!valid.test(key)) { status.textContent = 'Use the standard agentforce-lite.com tag or its public pk_ identifier.'; return; }
     try { sessionStorage.setItem(slot, key); input.value = ''; location.reload(); }
@@ -29,8 +30,7 @@
   if (!valid.test(id)) return;
   status.textContent = 'Waiting for chat…';
   const script = document.createElement('script');
-  script.src = loader;
-  script.dataset.key = id;
+  script.src = loader + id + '.js';
   script.async = true;
   document.body.append(script);
   setTimeout(() => {
